@@ -72,10 +72,10 @@ export default function Header() {
           <div className="flex h-[60px] items-center justify-between gap-4 rounded-full bg-noite/95 pl-5 pr-2 ring-1 ring-papel/10 sm:h-16 sm:pl-6">
             <Link href="/" aria-label="CNC Sistemas, página inicial" className="flex-none">
               <Image
-                src="/logo-branco.svg"
+                src="/logo-branco.webp"
                 alt="CNC Sistemas & Representações"
-                width={771}
-                height={686}
+                width={400}
+                height={356}
                 priority
                 className="h-10 w-auto sm:h-11"
               />

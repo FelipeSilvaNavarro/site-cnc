@@ -67,10 +67,10 @@ export default function FichaAtendimento({
         <p className="text-lg font-extrabold tracking-tightest">{titulo}</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/pegaso-branco.svg"
+          src="/pegaso-branco.webp"
           alt=""
           aria-hidden="true"
-          width={32}
+          width={29}
           height={28}
           className="h-7 w-auto opacity-70"
         />

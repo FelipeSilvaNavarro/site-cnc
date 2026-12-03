@@ -6,9 +6,9 @@ import { useState } from "react";
 /**
  * Logo da CNC no cabeçalho.
  *
- * Usa o arquivo em /public/logo.png (ou .svg). Enquanto o arquivo não existir,
- * exibe a marca em texto como fallback. Para ativar: salve o logo em
- * `public/logo.png` (sem precisar editar código).
+ * Usa /public/logo.png, tirado do PNG mestre por ~/Scripts/cnc/gerar_logos_web.py. Se faltar,
+ * exibe a marca em texto como fallback. O SVG antigo perdeu o olho do pégaso,
+ * por isso não volta.
  */
 export default function Logo({ className = "" }: { className?: string }) {
   const [erro, setErro] = useState(false);
@@ -28,10 +28,10 @@ export default function Logo({ className = "" }: { className?: string }) {
 
   return (
     <Image
-      src="/logo.svg"
+      src="/logo.png"
       alt="CNC Sistemas & Representações"
-      width={771}
-      height={686}
+      width={600}
+      height={534}
       priority
       className={`h-12 w-auto lg:h-16 ${className}`}
       onError={() => setErro(true)}

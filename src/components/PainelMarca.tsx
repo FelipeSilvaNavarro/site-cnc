@@ -14,11 +14,11 @@ export default function PainelMarca() {
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-brand-900">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/pegaso-branco.svg"
+        src="/pegaso-branco.webp"
         alt=""
         aria-hidden="true"
-        width={771}
-        height={686}
+        width={400}
+        height={380}
         className="w-2/5 max-w-[170px] opacity-20"
       />
     </div>

@@ -137,7 +137,7 @@ function PegasoAvatar({ tamanho = "h-10 w-10" }: { tamanho?: string }) {
       aria-hidden="true"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/pegaso-branco.svg" alt="" className="h-[55%] w-[55%] object-contain" />
+      <img src="/pegaso-branco.webp" alt="" className="h-[55%] w-[55%] object-contain" />
     </span>
   );
 }
