@@ -60,7 +60,9 @@ export default function FaixaCidades() {
         </ul>
       </div>
 
-      <div aria-hidden="true" className="relative z-[2] mt-14 flex flex-col gap-2 lg:mt-20">
+      {/* data-transborda: as linhas passam da tela de propósito, e o detector de texto fora da
+          caixa (~/Scripts/sistema/caixa-estourada.mjs) pula o que está aqui dentro. */}
+      <div aria-hidden="true" data-transborda="" className="relative z-[2] mt-14 flex flex-col gap-2 lg:mt-20">
         <div data-linha-a="">
           <Linha cidades={linhaA} />
         </div>

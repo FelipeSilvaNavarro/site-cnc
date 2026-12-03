@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Push na main publica direto na Vercel, então a bateria roda antes (21/10/2026).
+# Emergência: git push --no-verify
+exec npm run --silent verificar

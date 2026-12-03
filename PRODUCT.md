@@ -173,3 +173,9 @@ molde, senão ela roda para quem pediu menos movimento.
   aparece primeiro o rodapé do cupom.
 - **Botão flutuante some sobre a faixa amarela** (`data-sem-flutuante`), senão
   some de verdade: amarelo sobre amarelo.
+
+## Testes antes de publicar (21/10/2026)
+
+Push na `main` publica na Vercel, então `npm run verificar` roda antes, sozinho, pelo `.githooks/pre-push` (clone novo: `git config core.hooksPath .githooks`; emergência: `git push --no-verify`). A bateria faz typecheck, contraste e sobe o build atual na 3101 com uma `FILA_DATABASE_URL` falsa, que é o banco de teste do site, e o `scripts/verificar-site.mjs` confere as páginas por ramo, sitemap, robots, favicon, 404, comentário vazando no HTML e cada trava da rota `/api/lead` (origem, isca, teto por IP, celular). Bug corrigido e página nova ganham linha nesse arquivo, para não voltar.
+
+Desde 03/12/2026 a bateria também roda o `~/Scripts/sistema/conferir-responsivo.mjs` em toda página do sitemap e em `/privacidade`, `/seja-parceiro` e `/area-do-cliente`, nas larguras 360, 390, 768, 1024, 1100, 1280, 1366, 1440 e 1920, e reprova rolagem lateral, texto fora da caixa, imagem por cima de texto e texto cortado na vertical. Entrou porque a captura do cartão PRO da home ficava por cima do resumo entre 1024 e 1920 px e o conferidor só olhava 1024 e 1440. Regra de layout que saiu disso: imagem dentro de cartão entra no fluxo (coluna de grid), nunca em `position: absolute` por cima de texto, e título de cartão mede pela largura do cartão (`cqi`), não pela da tela. Elemento que passa da tela de propósito, como a faixa de cidades, leva `data-transborda`.

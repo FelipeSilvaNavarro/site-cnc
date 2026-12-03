@@ -426,10 +426,10 @@ export default function ChatLead() {
         }`}
         inert={!aberto}
       >
-        <header className="grao flex items-center gap-3 bg-noite px-4 py-3.5 text-papel">
+        <header className="grao flex items-center gap-2 bg-noite px-3 py-3.5 text-papel sm:gap-3 sm:px-4">
           <PegasoAvatar tamanho="h-11 w-11" />
           <div className="relative z-10 min-w-0 flex-1">
-            <p className="semilarga truncate text-[1.02rem]">CNC Sistemas</p>
+            <p className="semilarga truncate text-[clamp(0.95rem,4.8vw,1.02rem)]">CNC Sistemas</p>
             <p className="flex items-center gap-1.5 text-[0.8rem] text-papel/70">
               <span className="h-2 w-2 rounded-full bg-signal-500" aria-hidden="true" />
               Atendimento das 6h às 22h

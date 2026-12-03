@@ -63,14 +63,17 @@ export default function CenaPortes({ telas }: { telas: Record<string, boolean> }
     });
   });
 
+  // Na esteira o trilho é um grid de uma linha só (grid-flow-col): a linha tem a altura do
+  // cartão mais alto e os outros esticam até ela, então os três ficam iguais mesmo com o PRO
+  // levando a captura. Com flex e items-center, cada cartão tinha a própria altura.
   return (
     <section ref={ref} className="grao relative overflow-hidden bg-noite text-papel" aria-labelledby="portes-titulo">
       <div
         data-trilho=""
-        className="relative z-[2] flex flex-col gap-5 px-5 py-20 sm:px-8 lg:px-12 lg:py-28 lg:cenas:h-screen lg:cenas:w-max lg:cenas:flex-row lg:cenas:items-center lg:cenas:gap-6 lg:cenas:py-0"
+        className="relative z-[2] flex flex-col gap-5 px-5 py-20 sm:px-8 lg:px-12 lg:py-28 lg:cenas:grid lg:cenas:h-screen lg:cenas:w-max lg:cenas:auto-cols-max lg:cenas:grid-flow-col lg:cenas:content-center lg:cenas:gap-6 lg:cenas:py-0"
       >
         {/* Painel de abertura */}
-        <div className="flex flex-col justify-center lg:mb-8 lg:max-w-3xl lg:cenas:mb-0 lg:cenas:h-[78vh] lg:cenas:w-[36vw] lg:cenas:min-w-[26rem] lg:cenas:pr-10">
+        <div className="flex flex-col justify-center lg:mb-8 lg:max-w-3xl lg:cenas:mb-0 lg:cenas:w-[36vw] lg:cenas:min-w-[26rem] lg:cenas:pr-10">
           <h2 id="portes-titulo" className="larga text-[clamp(2.3rem,4.6vw,4.4rem)]">
             {sistemasIntro.titulo}
           </h2>
@@ -90,16 +93,33 @@ export default function CenaPortes({ telas }: { telas: Record<string, boolean> }
           return (
             <article
               key={s.slug}
-              className={`relative flex flex-col overflow-hidden rounded-cartao p-7 sm:p-10 lg:min-h-[34rem] lg:cenas:h-[78vh] lg:cenas:min-h-0 lg:cenas:w-[min(68vw,58rem)] lg:cenas:flex-none ${e.fundo} ${e.texto}`}
+              className={`relative flex flex-col overflow-hidden rounded-cartao p-7 [container-type:inline-size] sm:p-10 lg:min-h-[34rem] lg:cenas:min-h-[78vh] lg:cenas:w-[min(68vw,58rem)] lg:cenas:flex-none ${e.fundo} ${e.texto}`}
             >
-              <h3
-                className="larga whitespace-nowrap text-[clamp(2.9rem,10.5vw,9.5rem)] leading-[0.85]"
-              >
+              {/* O nome mede pela largura do próprio cartão (cqi) e não pela da tela, porque na
+                  esteira o cartão tem 68vw e no celular a tela inteira; 17cqi deixa o "SIMPLES",
+                  que é o nome mais comprido (5,5 em), dentro do cartão em qualquer largura. */}
+              <h3 className="larga whitespace-nowrap text-[clamp(2.25rem,17cqi,9.5rem)] leading-[0.85]">
                 {s.nome}
               </h3>
-              <p className="semilarga mt-6 max-w-xl text-[clamp(1.25rem,2vw,1.75rem)] leading-snug">
-                {s.resumo}
-              </p>
+              {/* Resumo e captura dividem a mesma linha, cada um na sua coluna. Até 03/12/2026 a
+                  captura era absolute no canto do cartão e, entre 1024 e 1920 px, cobria o fim
+                  do resumo ("caix", "que n") e deixava um buraco vazio embaixo dele. */}
+              <div className={`mb-8 mt-6 grid gap-8 ${temTela ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,42%)] lg:gap-10" : ""}`}>
+                <p className="semilarga max-w-xl text-[clamp(1.25rem,3.2cqi,1.75rem)] leading-snug">
+                  {s.resumo}
+                </p>
+                {temTela && (
+                  <div className="relative aspect-[16/9] overflow-hidden rounded-xl">
+                    <Image
+                      src={`/fotos/telas/${s.slug}.jpg`}
+                      alt={`Tela real do sistema ${s.nome}`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 30vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+              </div>
 
               <div className={`mt-auto grid gap-6 border-t pt-6 lg:grid-cols-2 lg:gap-10 ${e.linha}`}>
                 <div>
@@ -126,17 +146,6 @@ export default function CenaPortes({ telas }: { telas: Record<string, boolean> }
                 </div>
               </div>
 
-              {temTela && (
-                <div className="relative mt-8 aspect-[16/9] overflow-hidden rounded-xl lg:absolute lg:right-10 lg:top-10 lg:mt-0 lg:w-[42%]">
-                  <Image
-                    src={`/fotos/telas/${s.slug}.jpg`}
-                    alt={`Tela real do sistema ${s.nome}`}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 30vw"
-                    className="object-cover"
-                  />
-                </div>
-              )}
             </article>
           );
         })}

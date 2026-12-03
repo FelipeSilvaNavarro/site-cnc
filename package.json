@@ -10,7 +10,8 @@
     "check:contrast": "node scripts/contrast.mjs",
     "sync:obsidian": "node scripts/sync-obsidian.mjs",
     "clientes:publish": "node scripts/publish-clientes.mjs",
-    "foto": "node scripts/preparar-foto.mjs"
+    "foto": "node scripts/preparar-foto.mjs",
+    "verificar": "scripts/verificar-tudo.sh"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

@@ -124,7 +124,7 @@ function Cupom() {
         <div className="relative -mt-3 px-3 pb-6">
           <div
             data-papel=""
-            className="serrilha relative bg-white px-5 pb-8 pt-7 font-mono text-[0.72rem] leading-[1.55] text-ink shadow-[0_30px_60px_-25px_rgba(7,11,24,0.45)]"
+            className="serrilha relative bg-white px-4 pb-8 pt-7 sm:px-5 font-mono text-[0.72rem] leading-[1.55] text-ink shadow-[0_30px_60px_-25px_rgba(7,11,24,0.45)]"
           >
             <p className="text-center font-semibold">SEU COMÉRCIO</p>
             <p className="text-center text-ink-muted">Maceió - AL</p>
@@ -135,7 +135,10 @@ function Cupom() {
             </p>
 
             <div className="my-3 border-t border-dashed border-ink/30" />
-            <div className="grid grid-cols-[1.9rem_1fr_2.4rem_3.1rem_2.5rem] gap-x-1 text-[0.62rem] text-ink-muted">
+            {/* Colunas medidas pelo maior valor de cada uma ("001", "0,480", "35,94", "−0,48") para
+                sobrar largura à descrição, que quebra linha como na DANFE de verdade. Até 03/12/2026
+                eram mais largas e, em 320 a 400 px, a descrição saía cortada com reticências. */}
+            <div className="grid grid-cols-[1.6rem_1fr_2.2rem_2.3rem_2.5rem] gap-x-1 text-[0.62rem] text-ink-muted">
               <span>ITEM</span>
               <span>DESCRIÇÃO</span>
               <span className="text-right">QTD</span>
@@ -143,9 +146,9 @@ function Cupom() {
               <span />
             </div>
             {cupom.itens.map((it) => (
-              <div key={it.cod} className="grid grid-cols-[1.9rem_1fr_2.4rem_3.1rem_2.5rem] items-center gap-x-1">
+              <div key={it.cod} className="grid grid-cols-[1.6rem_1fr_2.2rem_2.3rem_2.5rem] items-center gap-x-1">
                 <span>{it.cod}</span>
-                <span className="truncate">{it.desc}</span>
+                <span className="min-w-0 break-words leading-tight">{it.desc}</span>
                 <span className="text-right">{it.qtd}</span>
                 <span className="text-right">{it.valor}</span>
                 <span
