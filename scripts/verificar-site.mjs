@@ -42,6 +42,15 @@ for (const rota of ["/", "/sistemas"]) {
   conferir(`${rota} com o piso de R$ 150`, /R\$\s?150\b/.test(pagina));
 }
 
+// Link do WhatsApp codificado duas vezes chega ao Felipe como "Oi!%2520Tenho%2520..." (caso de 26/11/2026).
+// Texto codificado uma vez só nunca tem "%25" no wa.me, então qualquer ocorrência é codificação dupla.
+for (const rota of ["/", "/sistemas", "/sobre", "/contato"]) {
+  const pagina = await (await fetch(BASE + rota)).text();
+  const links = [...pagina.matchAll(/(?:wa\.me|api\.whatsapp\.com)[^"'<>\s]*/g)].map((m) => m[0]);
+  conferir(`${rota} com link de WhatsApp`, links.length > 0);
+  conferir(`${rota} sem WhatsApp codificado duas vezes`, !links.some((l) => l.includes("%25")), links.find((l) => l.includes("%25")) ?? "");
+}
+
 // Rota do lead: cada trava devolve o status que o chat espera. O IP muda por caso
 // para o teto de 5 envios em 10 minutos só ser testado onde é o assunto.
 const ORIGEM = "https://cncsistemas.com.br";
