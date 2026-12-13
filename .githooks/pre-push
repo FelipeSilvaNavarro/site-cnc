@@ -1,4 +1,33 @@
 #!/usr/bin/env bash
-# Push na main publica direto na Vercel, então a bateria roda antes (21/10/2026).
-# Emergência: git push --no-verify
-exec npm run --silent verificar
+# Bateria do site antes de todo push na main, que publica direto na Vercel (21/10/2026).
+#
+# Desde 13/12/2026 a bateria roda sobre o commit que vai subir, e não sobre a pasta de trabalho:
+# para cada SHA enviado sai um worktree temporário em <repo>-worktrees, com npm ci, build e
+# npm run verificar lá dentro, e o worktree é removido no fim. Antes disso o trabalho não
+# commitado (área do cliente) e o .next velho da pasta reprovavam um commit que estava certo.
+#
+# Quem chama: .git/hooks/pre-push (a trava do liberar-push), que faz exec deste arquivo.
+# Teste: scripts/test-pre-push.sh. Comandos trocáveis só para o teste: PRE_PUSH_INSTALAR,
+# PRE_PUSH_BUILD e PRE_PUSH_VERIFICAR.
+set -uo pipefail
+topo=$(git rev-parse --show-toplevel)
+raiz="$topo-worktrees"
+instalar=${PRE_PUSH_INSTALAR:-"nice -n 10 npm ci --prefer-offline --no-audit --no-fund"}
+build=${PRE_PUSH_BUILD:-"env NEXT_TELEMETRY_DISABLED=1 nice -n 10 npm run --silent build"}
+verificar=${PRE_PUSH_VERIFICAR:-"npm run --silent verificar"}
+
+# stdin: <ref local> <sha local> <ref remota> <sha remoto>; sha local zerado é remoção de branch
+shas=$(awk '$2 !~ /^0+$/ {print $2}' | sort -u)
+[ -z "$shas" ] && exit 0
+mkdir -p "$raiz"
+wt=""
+trap '[ -n "$wt" ] && git worktree remove --force "$wt" 2>/dev/null' EXIT
+for sha in $shas; do
+  wt=$(mktemp -d "$raiz/push-${sha:0:7}-XXXX")
+  git worktree add -q --detach "$wt" "$sha" || exit 1
+  echo "bateria sobre o commit ${sha:0:7} em $wt"
+  (cd "$wt" && eval "$instalar" >/tmp/site-push-ci.log 2>&1) || { echo "npm ci falhou, log em /tmp/site-push-ci.log" >&2; exit 1; }
+  (cd "$wt" && eval "$build" >/tmp/site-push-build.log 2>&1) || { echo "build falhou, log em /tmp/site-push-build.log" >&2; exit 1; }
+  (cd "$wt" && eval "$verificar") || exit 1
+  git worktree remove --force "$wt"; wt=""
+done
