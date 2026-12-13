@@ -4,7 +4,8 @@
 # arquivo estado.txt disser "ruim":
 #  1. commit bom com a pasta suja (estado.txt=ruim sem commit) -> push passa (o hook antigo reprovava);
 #  2. commit ruim com a pasta limpa -> push recusado e o remoto não recebe;
-#  3. nenhum worktree temporário sobra.
+#  3. nenhum worktree temporário sobra;
+#  4. o commit bom fica marcado em bateria-ok e o ruim não.
 # Uso: scripts/test-pre-push.sh   (saída 0 = tudo certo, não toca no remoto real)
 set -u
 hook="$(cd "$(dirname "$0")/.." && pwd)/.githooks/pre-push"
@@ -31,6 +32,8 @@ git push -q origin main 2>/dev/null && nok "commit ruim passou" || ok "commit ru
 
 [ "$(git worktree list | wc -l)" -eq 1 ] && ok "nenhum worktree sobrou" || nok "worktree sobrou: $(git worktree list)"
 [ -z "$(ls -A "$base/clone-worktrees" 2>/dev/null)" ] && ok "pasta de worktrees vazia" || nok "sobrou pasta em clone-worktrees"
+[ -f .git/bateria-ok/"$(git rev-parse HEAD~1)" ] && ok "commit bom marcado como aprovado" || nok "commit bom sem marca"
+[ ! -f .git/bateria-ok/"$(git rev-parse HEAD)" ] && ok "commit ruim sem marca" || nok "commit ruim marcado como aprovado"
 
 echo "falhas: $falhas"
 exit $falhas

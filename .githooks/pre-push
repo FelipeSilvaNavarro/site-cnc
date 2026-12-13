@@ -6,6 +6,10 @@
 # npm run verificar lá dentro, e o worktree é removido no fim. Antes disso o trabalho não
 # commitado (área do cliente) e o .next velho da pasta reprovavam um commit que estava certo.
 #
+# SHA aprovado fica marcado em .git/bateria-ok/<sha>, porque o GitHub fecha a conexão SSH ociosa
+# enquanto a bateria roda (uns 9 min na VM, push de 13/12/2026 caiu com "closed by remote host"):
+# a nova tentativa do mesmo commit, que já passou inteiro, sobe sem rodar tudo de novo.
+#
 # Quem chama: .git/hooks/pre-push (a trava do liberar-push), que faz exec deste arquivo.
 # Teste: scripts/test-pre-push.sh. Comandos trocáveis só para o teste: PRE_PUSH_INSTALAR,
 # PRE_PUSH_BUILD e PRE_PUSH_VERIFICAR.
@@ -19,15 +23,18 @@ verificar=${PRE_PUSH_VERIFICAR:-"npm run --silent verificar"}
 # stdin: <ref local> <sha local> <ref remota> <sha remoto>; sha local zerado é remoção de branch
 shas=$(awk '$2 !~ /^0+$/ {print $2}' | sort -u)
 [ -z "$shas" ] && exit 0
-mkdir -p "$raiz"
+aprovados="$(git rev-parse --git-common-dir)/bateria-ok"
+mkdir -p "$raiz" "$aprovados"
 wt=""
 trap '[ -n "$wt" ] && git worktree remove --force "$wt" 2>/dev/null' EXIT
 for sha in $shas; do
+  [ -f "$aprovados/$sha" ] && { echo "commit ${sha:0:7} já passou na bateria em $(cat "$aprovados/$sha")"; continue; }
   wt=$(mktemp -d "$raiz/push-${sha:0:7}-XXXX")
   git worktree add -q --detach "$wt" "$sha" || exit 1
   echo "bateria sobre o commit ${sha:0:7} em $wt"
   (cd "$wt" && eval "$instalar" >/tmp/site-push-ci.log 2>&1) || { echo "npm ci falhou, log em /tmp/site-push-ci.log" >&2; exit 1; }
   (cd "$wt" && eval "$build" >/tmp/site-push-build.log 2>&1) || { echo "build falhou, log em /tmp/site-push-build.log" >&2; exit 1; }
   (cd "$wt" && eval "$verificar") || exit 1
+  date '+%d/%m/%Y %H:%M' > "$aprovados/$sha"
   git worktree remove --force "$wt"; wt=""
 done
